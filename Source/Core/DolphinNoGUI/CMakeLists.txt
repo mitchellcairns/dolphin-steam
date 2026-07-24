@@ -64,6 +64,27 @@ if(USE_DISCORD_PRESENCE)
   target_compile_definitions(dolphin-nogui PRIVATE -DUSE_DISCORD_PRESENCE)
 endif()
 
+if(WIN32 AND USE_STEAM_INPUT AND TARGET SteamworksSDK::SteamAPI)
+  # Copy steam_api64.dll next to the exe. Uses $<TARGET_FILE_DIR:...> (not
+  # CMAKE_RUNTIME_OUTPUT_DIRECTORY) because that plain variable doesn't include the
+  # per-config subdirectory (e.g. /Release) that multi-config generators like Visual
+  # Studio actually place the exe under.
+  add_custom_command(TARGET dolphin-nogui POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+      "$<TARGET_PROPERTY:SteamworksSDK::SteamAPI,IMPORTED_LOCATION>"
+      "$<TARGET_FILE_DIR:dolphin-nogui>"
+  )
+
+  # Copy the SteamInput action manifest/binding data (the NoGUI target has no
+  # general Data/Sys copy step, unlike DolphinQt, so this is scoped to just
+  # what SteamInput needs)
+  add_custom_command(TARGET dolphin-nogui POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:dolphin-nogui>/Sys/Steam"
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+      "${CMAKE_SOURCE_DIR}/Data/Sys/Steam" "$<TARGET_FILE_DIR:dolphin-nogui>/Sys/Steam"
+  )
+endif()
+
 set(CPACK_PACKAGE_EXECUTABLES ${CPACK_PACKAGE_EXECUTABLES} dolphin-nogui)
 install(TARGETS dolphin-nogui RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 

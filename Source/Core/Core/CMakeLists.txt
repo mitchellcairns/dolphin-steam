@@ -507,6 +507,8 @@ add_library(core
   NetPlayCommon.h
   NetPlayServer.cpp
   NetPlayServer.h
+  NetPlay/SteamNetPlayTransport.cpp
+  NetPlay/SteamNetPlayTransport.h
   NetworkCaptureLogger.cpp
   NetworkCaptureLogger.h
   PatchEngine.cpp

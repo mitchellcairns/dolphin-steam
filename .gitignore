@@ -46,3 +46,7 @@ CMakeLists.txt.user
 
 # clangd cache for Neovim
 .cache/clangd
+
+# Steamworks SDK is proprietary and must not be redistributed in the repo
+/Externals/SteamworksSDK/
+/steamworks_sdk*.zip

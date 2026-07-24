@@ -21,6 +21,7 @@
 #include <QWidget>
 
 #include "Common/Config/Config.h"
+#include "Common/Logging/Log.h"
 #include "Common/MsgHandler.h"
 #include "Common/ScopeGuard.h"
 #include "Common/StringUtil.h"
@@ -45,6 +46,8 @@
 #include "DolphinQt/Updater.h"
 
 #include "UICommon/CommandLineParse.h"
+#include "UICommon/Steam/SteamManager.h"
+#include "UICommon/Steam/SteamShortcut.h"
 #include "UICommon/UICommon.h"
 
 static bool QtMsgAlertHandler(const char* caption, const char* text, bool yes_no,
@@ -196,6 +199,36 @@ int main(int argc, char* argv[])
   UICommon::Init();
   Resources::Init();
   Settings::Instance().SetBatchModeEnabled(options.is_set("batch"));
+
+  if (options.is_set("add_steam_shortcut"))
+  {
+    std::string shortcut_target = static_cast<const char*>(options.get("add_steam_shortcut"));
+    std::string game_title = std::filesystem::path(shortcut_target).stem().string();
+    if (UICommon::SteamShortcutManager::AddGameShortcut(game_title, shortcut_target))
+      printf("Successfully added shortcut for '%s' to Steam.\n", game_title.c_str());
+    else
+      printf("Failed to add shortcut for '%s' to Steam.\n", game_title.c_str());
+    return 0;
+  }
+
+  if (options.is_set("steam_mode"))
+  {
+    const auto steam_init_result = UICommon::SteamManager::GetInstance().Initialize();
+    if (steam_init_result == UICommon::SteamInitResult::RestartingThroughSteam)
+    {
+      // Steam is relaunching us through the client; this process must exit now.
+      UICommon::Shutdown();
+      return 0;
+    }
+    if (steam_init_result == UICommon::SteamInitResult::Success)
+    {
+      UICommon::SteamManager::GetInstance().SetSteamMode(true);
+    }
+    else
+    {
+      ERROR_LOG_FMT(COMMON, "Steam Mode requested but SteamAPI init failed; Steam Input unavailable");
+    }
+  }
 
   // Hook up alerts from core
   Common::RegisterMsgAlertHandler(QtMsgAlertHandler);

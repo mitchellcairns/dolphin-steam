@@ -1,0 +1,127 @@
+"Action Manifest"
+{
+	"major_revision"		"1"
+	"minor_revision"		"6"
+	"configurations"
+	{
+		"controller_xboxone"
+		{
+			"0"
+			{
+				"path" "controller_xbox_gcpad.vdf"
+			}
+		}
+		"controller_xbox360"
+		{
+			"0"
+			{
+				"path" "controller_xbox360_gcpad.vdf"
+			}
+		}
+		"controller_generic"
+		{
+			"0"
+			{
+				"path" "controller_generic_gcpad.vdf"
+			}
+		}
+		"controller_ps4"
+		{
+			"0"
+			{
+				"path" "controller_ps4_gcpad.vdf"
+			}
+		}
+		"controller_ps5"
+		{
+			"0"
+			{
+				"path" "controller_ps5_gcpad.vdf"
+			}
+		}
+		"controller_switch_pro"
+		{
+			"0"
+			{
+				"path" "controller_switch_pro_gcpad.vdf"
+			}
+		}
+		"controller_neptune"
+		{
+			"0"
+			{
+				"path" "controller_neptune_gcpad.vdf"
+			}
+		}
+	}
+	"actions"
+	{
+		"GCPadController"
+		{
+			"title"		"#GCPadController_Title"
+			"legacy_set"		"0"
+			"StickPadGyro"
+			{
+				"left_stick"
+				{
+					"title"		"#Action_LeftStick"
+					"input_mode"		"joystick_move"
+				}
+				"right_stick"
+				{
+					"title"		"#Action_RightStick"
+					"input_mode"		"joystick_move"
+				}
+			}
+			"AnalogTrigger"
+			{
+				"trigger_l_analog"		"#Action_TriggerLAnalog"
+				"trigger_r_analog"		"#Action_TriggerRAnalog"
+			}
+			"Button"
+			{
+				"button_a"		"#Action_ButtonA"
+				"button_b"		"#Action_ButtonB"
+				"button_x"		"#Action_ButtonX"
+				"button_y"		"#Action_ButtonY"
+				"button_start"		"#Action_ButtonStart"
+				"button_z"		"#Action_ButtonZ"
+				"dpad_up"		"#Action_DpadUp"
+				"dpad_down"		"#Action_DpadDown"
+				"dpad_left"		"#Action_DpadLeft"
+				"dpad_right"		"#Action_DpadRight"
+				"trigger_l_full"		"#Action_TriggerLFull"
+				"trigger_r_full"		"#Action_TriggerRFull"
+				"trigger_l_bumper"		"#Action_TriggerLBumper"
+				"trigger_r_bumper"		"#Action_TriggerRBumper"
+			}
+		}
+	}
+	"localization"
+	{
+		"english"
+		{
+			"title"		"Dolphin GameCube Controller"
+			"description"		"Maps a Steam Input controller to a GameCube controller."
+			"GCPadController_Title"		"GameCube Pad"
+			"Action_LeftStick"		"Control Stick"
+			"Action_RightStick"		"C-Stick"
+			"Action_TriggerLAnalog"		"Left Trigger (Analog Pull)"
+			"Action_TriggerRAnalog"		"Right Trigger (Analog Pull)"
+			"Action_ButtonA"		"A Button"
+			"Action_ButtonB"		"B Button"
+			"Action_ButtonX"		"X Button"
+			"Action_ButtonY"		"Y Button"
+			"Action_ButtonStart"		"Start / Pause"
+			"Action_ButtonZ"		"Z Button"
+			"Action_DpadUp"		"D-Pad Up"
+			"Action_DpadDown"		"D-Pad Down"
+			"Action_DpadLeft"		"D-Pad Left"
+			"Action_DpadRight"		"D-Pad Right"
+			"Action_TriggerLFull"		"Left Trigger (Full Press / Click)"
+			"Action_TriggerRFull"		"Right Trigger (Full Press / Click)"
+			"Action_TriggerLBumper"		"Left Trigger (Partial - Bumper)"
+			"Action_TriggerRBumper"		"Right Trigger (Partial - Bumper)"
+		}
+	}
+}

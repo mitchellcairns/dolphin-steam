@@ -71,6 +71,7 @@
 #include "DolphinQt/WiiUpdate.h"
 
 #include "UICommon/GameFile.h"
+#include "UICommon/Steam/SteamShortcut.h"
 
 namespace
 {
@@ -524,6 +525,20 @@ void GameList::ShowContextMenu(const QPoint&)
       }
     });
 #endif
+    menu->addAction(tr("Add to Steam"), this, [this, game] {
+      std::string title = game->GetName(UICommon::GameFile::Variant::LongAndPossiblyCustom);
+      std::string path = game->GetFilePath();
+      if (UICommon::SteamShortcutManager::AddGameShortcut(title, path))
+      {
+        ModalMessageBox::information(this, tr("Add to Steam"),
+                                  tr("Successfully added '%1' to Steam library!").arg(QString::fromStdString(title)));
+      }
+      else
+      {
+        ModalMessageBox::critical(this, tr("Add to Steam"),
+                                  tr("Could not add '%1' to Steam. Ensure Steam is installed.").arg(QString::fromStdString(title)));
+      }
+    });
 
     menu->addSeparator();
 

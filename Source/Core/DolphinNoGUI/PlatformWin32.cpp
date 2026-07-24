@@ -79,18 +79,48 @@ bool PlatformWin32::RegisterRenderWindowClass()
 
 bool PlatformWin32::CreateRenderWindow()
 {
-  m_hwnd = CreateWindowEx(WS_EX_CLIENTEDGE, WINDOW_CLASS_NAME, _T("Dolphin"), WS_OVERLAPPEDWINDOW,
-                          m_window_x < 0 ? CW_USEDEFAULT : m_window_x,
-                          m_window_y < 0 ? CW_USEDEFAULT : m_window_y, m_window_width,
-                          m_window_height, nullptr, nullptr, GetModuleHandle(nullptr), this);
+  bool is_fullscreen = Config::Get(Config::MAIN_FULLSCREEN);
+  DWORD dwStyle = WS_OVERLAPPEDWINDOW;
+  DWORD dwExStyle = WS_EX_CLIENTEDGE;
+  int x = m_window_x < 0 ? CW_USEDEFAULT : m_window_x;
+  int y = m_window_y < 0 ? CW_USEDEFAULT : m_window_y;
+  int w = m_window_width;
+  int h = m_window_height;
+
+  if (is_fullscreen)
+  {
+    dwStyle = WS_POPUP | WS_VISIBLE;
+    dwExStyle = 0;
+    x = 0;
+    y = 0;
+    w = GetSystemMetrics(SM_CXSCREEN);
+    h = GetSystemMetrics(SM_CYSCREEN);
+  }
+
+  m_hwnd = CreateWindowEx(dwExStyle, WINDOW_CLASS_NAME, _T("Dolphin"), dwStyle,
+                          x, y, w, h, nullptr, nullptr, GetModuleHandle(nullptr), this);
   if (!m_hwnd)
   {
     MessageBox(nullptr, _T("CreateWindowEx failed."), _T("Error"), MB_ICONERROR | MB_OK);
     return false;
   }
 
-  ShowWindow(m_hwnd, SW_SHOW);
+  if (is_fullscreen)
+  {
+    SetWindowPos(m_hwnd, HWND_TOPMOST, 0, 0, w, h, SWP_FRAMECHANGED | SWP_SHOWWINDOW);
+    ShowWindow(m_hwnd, SW_SHOWMAXIMIZED);
+  }
+  else
+  {
+    ShowWindow(m_hwnd, SW_SHOW);
+  }
   UpdateWindow(m_hwnd);
+
+  // Keep the base Platform's fullscreen flag in sync so IsWindowFullscreen() (used by
+  // Steam Mode / overlay logic) reports correctly on Windows. PlatformMacos/X11 already
+  // set this; Win32 previously never did, so it stayed false even in --steam-mode.
+  m_window_fullscreen = is_fullscreen;
+
   return true;
 }
 

@@ -94,6 +94,7 @@ option(ENABLE_LLVM "Enables LLVM support, for disassembly" ON)
 option(ENABLE_TESTS "Enables building the unit tests" ON)
 option(ENABLE_VULKAN "Enables vulkan video backend" ON)
 option(USE_DISCORD_PRESENCE "Enables Discord Rich Presence, show the current game on Discord" ON)
+option(USE_STEAM_INPUT "Enables the SteamInput controller backend (requires Externals/SteamworksSDK, Windows only currently)" ON)
 option(USE_MGBA "Enables GBA controllers emulation using libmgba" ON)
 option(ENABLE_AUTOUPDATE "Enables support for automatic updates" ON)
 option(USE_RETRO_ACHIEVEMENTS "Enables integration with retroachievements.org" ON)
@@ -729,6 +730,24 @@ if(USE_DISCORD_PRESENCE)
   message(STATUS "Using static DiscordRPC from Externals")
   add_subdirectory(Externals/discord-rpc EXCLUDE_FROM_ALL)
   include_directories(Externals/discord-rpc/include)
+endif()
+
+if(USE_STEAM_INPUT)
+  set(STEAMWORKS_SDK_ROOT "${CMAKE_SOURCE_DIR}/Externals/SteamworksSDK/sdk")
+  set(STEAMWORKS_SDK_LIB "${STEAMWORKS_SDK_ROOT}/redistributable_bin/win64/steam_api64.lib")
+  set(STEAMWORKS_SDK_DLL "${STEAMWORKS_SDK_ROOT}/redistributable_bin/win64/steam_api64.dll")
+  if(WIN32 AND EXISTS "${STEAMWORKS_SDK_LIB}")
+    message(STATUS "Using Steamworks SDK from ${STEAMWORKS_SDK_ROOT}")
+    add_library(SteamworksSDK::SteamAPI SHARED IMPORTED)
+    set_target_properties(SteamworksSDK::SteamAPI PROPERTIES
+      IMPORTED_IMPLIB "${STEAMWORKS_SDK_LIB}"
+      IMPORTED_LOCATION "${STEAMWORKS_SDK_DLL}"
+      INTERFACE_INCLUDE_DIRECTORIES "${STEAMWORKS_SDK_ROOT}/public"
+    )
+  else()
+    message(STATUS "Steamworks SDK not found at ${STEAMWORKS_SDK_ROOT} (or not on Windows) - disabling USE_STEAM_INPUT")
+    set(USE_STEAM_INPUT OFF)
+  endif()
 endif()
 
 if(USE_MGBA)

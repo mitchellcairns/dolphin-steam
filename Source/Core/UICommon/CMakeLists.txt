@@ -17,6 +17,10 @@ add_library(uicommon
   ResourcePack/Manifest.h
   ResourcePack/ResourcePack.cpp
   ResourcePack/ResourcePack.h
+  Steam/SteamManager.cpp
+  Steam/SteamManager.h
+  Steam/SteamShortcut.cpp
+  Steam/SteamShortcut.h
   UICommon.cpp
   UICommon.h
 )
@@ -58,6 +62,11 @@ endif()
 if(USE_DISCORD_PRESENCE)
   target_compile_definitions(uicommon PRIVATE -DUSE_DISCORD_PRESENCE)
   target_link_libraries(uicommon PRIVATE discord-rpc)
+endif()
+
+if(USE_STEAM_INPUT AND TARGET SteamworksSDK::SteamAPI)
+  target_compile_definitions(uicommon PUBLIC USE_STEAMWORKS=1)
+  target_link_libraries(uicommon PRIVATE SteamworksSDK::SteamAPI)
 endif()
 
 if(MSVC)

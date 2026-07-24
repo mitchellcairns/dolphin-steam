@@ -15,6 +15,7 @@
 #include <QMimeData>
 #include <QStackedWidget>
 #include <QStyleHints>
+#include <QTimer>
 #include <QVBoxLayout>
 #include <QWindow>
 
@@ -126,11 +127,12 @@
 #include "DolphinQt/ToolBar.h"
 #include "DolphinQt/WiiUpdate.h"
 
+#include "InputCommon/ControllerInterface/ControllerInterface.h"
 #include "UICommon/DiscordPresence.h"
 #include "UICommon/GameFile.h"
 #include "UICommon/ResourcePack/Manager.h"
 #include "UICommon/ResourcePack/ResourcePack.h"
-
+#include "UICommon/Steam/SteamManager.h"
 #include "UICommon/UICommon.h"
 
 #include "VideoCommon/NetPlayChatUI.h"
@@ -380,6 +382,20 @@ void MainWindow::InitControllers()
     return;
 
   UICommon::InitControllers(::GetWindowSystemInfo(windowHandle()));
+
+  // Steam Input often needs a few seconds after forceinputappid before controllers and the
+  // action-set handle are visible. NoGUI retries RefreshDevices in a blocking loop; here we
+  // schedule the same retries on the UI thread so Controllers + gameplay see SteamInput devices.
+  if (UICommon::SteamManager::GetInstance().IsSteamMode())
+  {
+    for (int i = 1; i <= 6; ++i)
+    {
+      QTimer::singleShot(std::chrono::seconds(i), this, [] {
+        if (g_controller_interface.IsInit())
+          g_controller_interface.RefreshDevices();
+      });
+    }
+  }
 
   m_hotkey_scheduler = new HotkeyScheduler();
   m_hotkey_scheduler->Start();

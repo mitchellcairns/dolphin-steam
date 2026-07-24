@@ -61,6 +61,7 @@
 
 #include "UICommon/DiscordPresence.h"
 #include "UICommon/GameFile.h"
+#include "UICommon/Steam/SteamManager.h"
 #include "UICommon/UICommon.h"
 
 #include "VideoCommon/NetPlayChatUI.h"
@@ -292,6 +293,10 @@ void NetPlayDialog::CreatePlayersLayout()
   m_players_list = new QTableWidget;
   m_kick_button = new QPushButton(tr("Kick Player"));
   m_assign_ports_button = new QPushButton(tr("Assign Controller Ports"));
+  auto* steam_remote_play_button = new QPushButton(tr("Steam Remote Play Together"));
+  connect(steam_remote_play_button, &QPushButton::clicked, this, [] {
+    UICommon::SteamManager::GetInstance().OpenRemotePlayTogetherOverlay();
+  });
 
   m_players_list->setTabKeyNavigation(false);
   m_players_list->setColumnCount(5);
@@ -311,6 +316,7 @@ void NetPlayDialog::CreatePlayersLayout()
   layout->addWidget(m_players_list, 1, 0, 1, -1);
   layout->addWidget(m_kick_button, 2, 0, 1, -1);
   layout->addWidget(m_assign_ports_button, 3, 0, 1, -1);
+  layout->addWidget(steam_remote_play_button, 4, 0, 1, -1);
 
   m_players_box->setLayout(layout);
 }

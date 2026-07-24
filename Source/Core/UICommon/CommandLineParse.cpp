@@ -117,6 +117,26 @@ std::unique_ptr<optparse::OptionParser> CreateParser(ParserOptions options)
     parser->add_option("-c", "--confirm").action("store_true").help("Set Confirm on Stop");
   }
 
+  parser->add_option("--steam-mode")
+      .action("store_true")
+      .help("Launch Dolphin in Steam mode (locks to single game and uses SteamInput exclusively)");
+  parser->add_option("--add-steam-shortcut")
+      .action("store")
+      .metavar("<file>")
+      .type("string")
+      .help("Add the specified game ISO/RVZ to Steam library shortcuts");
+  parser->add_option("--set-steam-launch-options")
+      .action("store")
+      .metavar("<app_name>|<launch_options>")
+      .type("string")
+      .help("Update the LaunchOptions of an existing Steam shortcut matched by name, without "
+            "changing its target executable");
+  parser->add_option("-f", "--forcecontrollerappid")
+      .action("store")
+      .metavar("<appid>")
+      .type("string")
+      .help("Steam Input controller AppID override");
+
   parser->set_defaults("video_backend", "");
   parser->set_defaults("audio_emulation", "");
   parser->add_option("-v", "--video_backend").action("store").help("Specify a video backend");

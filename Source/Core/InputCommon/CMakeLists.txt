@@ -198,3 +198,13 @@ if(TARGET Hidapi::Hidapi)
   target_link_libraries(inputcommon PUBLIC Hidapi::Hidapi)
   target_compile_definitions(inputcommon PRIVATE -DHAVE_HIDAPI=1)
 endif()
+
+if(USE_STEAM_INPUT AND TARGET SteamworksSDK::SteamAPI)
+  target_sources(inputcommon
+  PRIVATE
+    ControllerInterface/SteamInput/SteamInput.cpp
+    ControllerInterface/SteamInput/SteamInput.h
+  )
+  target_link_libraries(inputcommon PRIVATE SteamworksSDK::SteamAPI)
+  target_compile_definitions(inputcommon PUBLIC CIFACE_USE_STEAMINPUT=1)
+endif()
